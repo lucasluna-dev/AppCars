@@ -22,9 +22,6 @@ class Car(models.Model):
     # Para imagem é preciso também passar o MEDIA_ROOT, MEDIA_URL no arquivo settings
     # Para imagem também é preciso passar uma url para a imagem no arquivo de url da app principal.
     # tambem é preciso importar em urls, from django.conf import settings e from django.conf.urls.static import static
-
-    
-    
     
     def __str__(self):
         return self.model
