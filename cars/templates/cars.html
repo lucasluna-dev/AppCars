@@ -1,12 +1,210 @@
+{% extends "base.html" %}
+{% block content %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Primeira Página</title>
+    <title>Lista de Carros (Estático)</title>
+    <style>
+        
+        /* Paleta de Cores Principais:
+            Primária: #0096c7 (Azul)
+            Secundária (Fundo Card): #f7f7f7 (Cinza muito claro)
+        */
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            margin: 0;
+        }
+
+        /* --- Formulário de Busca 🔍 --- */
+        .search-form { /* Mudança de 'form' para 'search-form' para evitar conflito global */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 20px 10px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .search-form input[type="text"] {
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-right: 10px;
+            width: 70%;
+            transition: all 0.3s ease;
+        }
+
+        .search-form input[type="text"]:focus {
+            outline: none;
+            border-color: #0096c7;
+            box-shadow: 0 0 5px rgba(0, 150, 199, 0.5);
+        }
+
+        .search-form button[type="submit"] {
+            background-color: #0096c7;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease-in-out, transform 0.1s;
+        }
+
+        .search-form button[type="submit"]:hover {
+            background-color: #0077a9;
+        }
+
+        .search-form button[type="submit"]:active {
+            transform: translateY(1px);
+        }
+
+        /* --- Grid de Carros 🚗 --- */
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 0 auto;
+            max-width: 1300px;
+            padding: 20px;
+        }
+
+        /* --- Cartão Individual 🏷️ --- */
+        .car-card {
+            background-color: #f7f7f7;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .car-card:hover {
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+            border-color: #0096c7;
+        }
+
+        .car-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .car-info {
+            padding: 15px 10px;
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .car-card h2 {
+            font-size: 1.6rem;
+            margin: 0 0 5px 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .car-card p {
+            font-size: 1.1rem;
+            margin: 0;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .car-card p.value {
+            color: #0096c7;
+            font-weight: 700;
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* --- Responsividade Adicional 📱 --- */
+        @media (max-width: 992px) {
+            .car-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+        @media (max-width: 600px) {
+            .car-grid {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            .search-form {
+                flex-direction: column;
+                padding: 15px;
+            }
+            .search-form input[type="text"] {
+                width: 90%;
+                margin: 0 0 10px 0;
+            }
+            .search-form button[type="submit"] {
+                width: 90%;
+            }
+        }
+
+        /* --- Estilo para o link que envolve o card --- */
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+            color: #888;
+            grid-column: 1 / -1;
+        }
+        .no-photo {
+            height: 220px; display: flex; align-items: center; justify-content: center; background-color: #e3e1e1;
+        }
+    </style>
 </head>
 <body>
-    <h1>Olá, Mundo!</h1>
-    <p>Este é um parágrafo de exemplo em uma página web simples.</p>
+
+    <form method="GET" action="{% url 'cars_list' %}" class="search-form">
+        <input type="text" name="search" placeholder="Buscar por marca, modelo ou ano...">
+        <button type="submit">Buscar</button>
+    </form>
+
+    
+    <div class="car-grid"> 
+        {% if cars %}
+            {% for car in cars %}
+                <a href="#detalhe-carro-{{ car.pk|default:'1' }}"> <div class="car-card">
+                        <img src="{{car.photo.url}}" alt="Carro {{ car.model }} - {{ car.brand}}">
+                        
+                        <div class="car-info">
+                            <h2>{{ car.model }}</h2>
+                            <p>{{ car.model_year }}</p>
+                            <p class="value">R$ {{ car.value }}</p>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p class="no-results">Nenhum carro encontrado.</p>
+        {% endif %}
+    </div>
+    
+
 </body>
 </html>
+{% endblock %}
